@@ -35,10 +35,11 @@ export async function generateMetadata({
 
   const country = getCountryById(city.countryId);
   const year = new Date().getFullYear();
-  const titleSuffix = ` ${year} - mawaqetsalat.com`;
+  const titleSuffix = ` ${year}`;
+  const cleanTitle = (city.seoTitle || `مواقيت الصلاة في ${city.nameAr}`).replace(/\s*%sitename%\s*/gi, '').trim();
 
   return {
-    title: `${city.seoTitle}${titleSuffix}`,
+    title: `${cleanTitle}${titleSuffix}`,
     description:
       city.seoDescription ||
       `مواقيت الصلاة في ${city.nameAr} اليوم — الفجر، الشروق، الظهر، العصر، المغرب، العشاء`,
@@ -46,7 +47,7 @@ export async function generateMetadata({
       canonical: `https://mawaqetsalat.com${city.urlPath}`,
     },
     openGraph: {
-      title: `${city.seoTitle}${titleSuffix}`,
+      title: `${cleanTitle}${titleSuffix}`,
       description: city.seoDescription,
       url: `https://mawaqetsalat.com${city.urlPath}`,
       type: 'website',
