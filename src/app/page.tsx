@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import CitySearch from '@/components/search/CitySearch';
 import AdContainer from '@/components/ads/AdContainer';
+import { getCityBySlug } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'مواقيت الصلاة | أوقات الصلاة لجميع مدن العالم',
@@ -28,20 +29,33 @@ const FEATURED_COUNTRIES = [
   { slug: 'prayer-times-in-kuwait',       nameAr: 'الكويت',       flag: 'kw' },
 ] as const;
 
-const TOP_CITIES = [
+const TOP_CITY_DEFS = [
   { slug: 'prayer-times-in-baghdad',    nameAr: 'بغداد',        country: 'العراق' },
   { slug: 'prayer-times-in-casablanca', nameAr: 'الدار البيضاء', country: 'المغرب' },
   { slug: 'prayer-times-in-rabat',      nameAr: 'الرباط',       country: 'المغرب' },
   { slug: 'prayer-times-in-riyadh',     nameAr: 'الرياض',       country: 'السعودية' },
   { slug: 'prayer-times-in-cairo',      nameAr: 'القاهرة',      country: 'مصر' },
   { slug: 'prayer-times-in-istanbul',   nameAr: 'إسطنبول',      country: 'تركيا' },
-  { slug: 'prayer-times-in-amman',      nameAr: 'عمّان',         country: 'الأردن' },
+  { slug: 'prayer-times-in-amman_city', nameAr: 'عمّان',         country: 'الأردن' },
   { slug: 'prayer-times-in-dubai',      nameAr: 'دبي',          country: 'الإمارات' },
   { slug: 'prayer-times-in-algiers',    nameAr: 'الجزائر العاصمة', country: 'الجزائر' },
   { slug: 'prayer-times-in-kuwait-city',nameAr: 'مدينة الكويت', country: 'الكويت' },
   { slug: 'prayer-times-in-basra',      nameAr: 'البصرة',       country: 'العراق' },
-  { slug: 'prayer-times-in-mosul',      nameAr: 'الموصل',       country: 'العراق' },
+  { slug: 'prayer-times-in-musul',      nameAr: 'الموصل',       country: 'العراق' },
 ] as const;
+
+const TOP_CITIES = TOP_CITY_DEFS.map((item) => {
+  const city = getCityBySlug(item.slug);
+  if (!city) {
+    throw new Error(`Missing city record for homepage featured city slug: "${item.slug}"`);
+  }
+  return {
+    slug: city.slug,
+    urlPath: city.urlPath,
+    nameAr: item.nameAr,
+    country: item.country,
+  };
+});
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
@@ -161,10 +175,10 @@ export default function HomePage() {
           أبرز المدن
         </h2>
         <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" role="list">
-          {TOP_CITIES.map(({ slug, nameAr, country }) => (
+          {TOP_CITIES.map(({ slug, urlPath, nameAr, country }) => (
             <li key={slug}>
               <Link
-                href={`/city/${slug}/`}
+                href={urlPath}
                 className="block rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2"
               >
                 <p className="text-sm font-semibold text-gray-800 group-hover:text-teal-700 transition-colors">
